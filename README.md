@@ -18,6 +18,10 @@ A push to `main` builds and scans the image, pushes it to `ghcr.io/tuinstra-dev/
 
 A new app version: put the notarized `NibbleNotch-<year>.<month>.<iteration>.dmg` in `public/`, point both download buttons in `public/index.html` at it, and remove the old one.
 
+## Share image and icons
+
+`public/og.png` (1200×630) is rendered from `og/og.html` with `og/render.sh` (local Chrome). The favicons and `apple-touch-icon.png` come from the app icon. Fonts are Sofia Sans, self-hosted under the SIL Open Font License (`public/fonts/OFL.txt`).
+
 ## Analytics
 
-The page counts visits with self-hosted Umami (`umami.tuinstra.dev`), without cookies. The download buttons send a `download` event.
+The page counts visits on nibblenotch.app with self-hosted Umami (`umami.tuinstra.dev`), without cookies; local copies are not counted. The download buttons send a `download` event.
