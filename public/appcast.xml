@@ -4,19 +4,18 @@
     <title>NibbleNotch</title>
     <link>https://nibblenotch.app/</link>
     <item>
-      <title>NibbleNotch 2026.12.2</title>
-      <pubDate>Wed, 09 Dec 2026 15:29:53 +0000</pubDate>
-      <sparkle:version>2026.12.2</sparkle:version>
-      <sparkle:shortVersionString>2026.12.2</sparkle:shortVersionString>
+      <title>NibbleNotch 2026.12.3</title>
+      <pubDate>Wed, 09 Dec 2026 19:11:10 +0000</pubDate>
+      <sparkle:version>2026.12.3</sparkle:version>
+      <sparkle:shortVersionString>2026.12.3</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[Disk comes first now.<br>
-<br>
-- Disk is the first tab. Beside the notch you see how much is safe to delete. When a limit is out or runs out within the hour, its time takes over.<br>
-- A heads-up when 20 GB or more can go, at most once a week. Click it to open Disk. Turn disk heads-ups off in Settings.<br>
-- Worktrees that Claude Code or Codex made say so.<br>
-- New placement: Both. The notch, plus a menu bar icon on every screen.<br>
-- NibbleNotch now checks for updates once a day and tells you at the notch.<br>]]></description>
-      <enclosure url="https://nibblenotch.app/NibbleNotch-2026.12.2.dmg" type="application/x-apple-diskimage" sparkle:edSignature="lwrIM7duVgyuHUgEvk2yltk9BxqmPMbtJuMQJiexOXk+yvpiKlqE/zNDflZ4j8ScGn/LjIw3MbmPMou5nwOHAw==" length="3240260"/>
+      <description><![CDATA[Running replaces Costs. See the dev servers, simulators and containers that Claude Code or Codex left running, with the RAM they take. Stop asks them to quit; nothing is deleted.<br>
+Trash first. What can come back goes to the Trash. Every ticked row says what Delete does with it, and a Trash row lets you empty what NibbleNotch put there.<br>
+Caches of Claude Code and Codex, and older Codex versions, can go. Your conversations, settings and logins stay.<br>
+Local models from Ollama, LM Studio and Hugging Face show up under Check these first.<br>
+The weekly heads-up says how much was added this week.<br>
+Costs and API keys are gone. Old keys are removed from your keychain.<br>]]></description>
+      <enclosure url="https://nibblenotch.app/NibbleNotch-2026.12.3.dmg" type="application/x-apple-diskimage" sparkle:edSignature="3yKJNuW1hDl/qiDU+8moidQUHFtsmg6oB/JxGot5bWSaNMjXWEg6ZyqwBsNIhhfLabqd43zAcSSWrdYPODDwBg==" length="3259678"/>
     </item>
   </channel>
 </rss>

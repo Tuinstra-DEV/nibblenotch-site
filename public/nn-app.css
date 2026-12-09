@@ -85,6 +85,10 @@
   /* kijkstand, en traploos besturen: niets beweegt vanzelf */
   &.nn-kijk :is(.nn-pn,.nn-ls){overflow:hidden}
   &.nn-vast *,&.nn-vast *::before,&.nn-vast *::after{transition:none!important;animation:none!important}
+  /* Running: twee regels per rij */
+  .nn-rn .nn-it{padding-left:0}.nn-rn .nn-r{height:44px}.nn-rn .nn-nm>*{display:block;overflow:hidden;text-overflow:ellipsis}.nn-rn .nn-nm small{font-size:13px;line-height:16px;color:var(--q)}
+  /* Disk: wat Delete doet, zodra de rij aangevinkt is */
+  .nn-r .nn-aw{display:none;font-size:12px;color:var(--q);white-space:nowrap}.nn-r.nn-y .nn-aw{display:inline}
 }
 
 /* rollende cijfers, ook los op de pagina (NN.rol) */

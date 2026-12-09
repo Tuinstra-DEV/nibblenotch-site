@@ -46,12 +46,16 @@ function letter(el){if(el._f)return;const c=getComputedStyle(el);el._f=`${c.font
 const NU=22*60+57,TW=['15 min','1 hr','5 hr','24 hr'],SG=['Off','15 min','30 min','1 hr'],SGM=[0,15,30,60],DAY=['Mo','Tu','We','Th','Fr','Sa','Su'],DAYA=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],DAYF=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 // naam, % gebruikt, minuten tot de reset, % per uur voor elk tempo, lengte van de limiet
 const LM={c5:{n:'Claude 5h',u:62,r:133,t:[52,31,14,7],w:300},cw:{n:'Claude week',u:48,r:5343,t:[3.1,1.9,1.1,.62],w:10080},x5:{n:'Codex 5h',u:4,r:263,t:[0,0,2,1.5],w:300},xw:{n:'Codex week',u:8,r:6545,t:[0,0,.05,.17],w:10080}};
-const COST=[['Today','today',214,[131,68,15]],['7 days','last 7 days',2076,[1310,612,154]],['30 days','last 30 days',7940,[4980,2310,650]]],MOD=['Opus 5.5','Fable 5.2','Sonnet 5.5'];
-const KOERS=1.08,FREE=74,GROW=3.4,PROV={an:'Anthropic',oa:'OpenAI',or:'OpenRouter'},EX={an:[9,50],oa:[18,60],or:[12,20]};
-const SLEUTELS=()=>[{id:1,p:'an',n:'website',u:41,l:100,k:'7F2k'},{id:2,p:'oa',n:'scripts',u:4,l:25,k:'Qx81'}];
+const FREE=74,GROW=3.4;
+// Running: naam, GB RAM, uren, wie het startte, waar
+const RN=[['Left running',[['Simulator iPhone 17 Pro',1.6,72,'','Booted by xcodebuild; nothing uses it now'],['next dev · port 3000',.7,19,'made by Codex','~/code/shop'],['vite · port 5173',.4,48,'made by Claude Code','~/code/site'],['db container',.2,96,'made by Codex','Docker, from ~/code/shop']]],
+ ['Check these first',[['Simulator iPad Air',1.2,3,'Xcode is open','Xcode may still use it'],['server.js · port 8080',.1,2,'started in Terminal','~/code/api; its Terminal window is still open']]]];
+const age=h=>h<24?h+'h':Math.floor(h/24)+'d';
+// wat Delete met een rij doet; de rest gaat naar de Prullenmand
+const AW={'Docker cache':'gone at once','Docker images':'gone at once','Simulators':'gone at once','Worktrees':'gone, branch stays','Local models':'gone at once'};
 // naam, GB, wat er gebeurt, losse onderdelen
 const DK=[['Safe',[['Docker cache',22.6,'Docker makes this again on the next build.'],['Xcode builds',14.1,'Xcode makes this again by itself.'],['Simulators',9.8,'Not started since September.',[['iPhone 16, iOS 25',4.1],['iPad Air, iOS 25',3.2],['Apple Watch, watchOS 25',2.5]]],['npm and pip',7.4,'Downloaded again when you need it.'],['Worktrees',6.1,'All merged into main.',[['feature/login',1.4],['chore/deps',1.2],['feature/export',1.1],['bug/safari',.9],['spike/cache',.8],['feature/mail',.7]]]]],
- ['Check these first',[['Docker images',18.3,'No container uses them now.',[['ml-notebook',11.2],['old-website',4.6],['postgres:15',2.5]]],['Unity',16.4,'App, not opened since April.'],['Android emulator',11.2,'Pixel 6, not started since July.'],['Downloads',8.9,'Three installers.',[['Unity-Installer.dmg',4.2],['Xcode-26.xip',3.1],['Android-Studio.dmg',1.6]]]]]];
+ ['Check these first',[['Local models',47.2,'Getting a model back means downloading it again.',[['llama3.3:70b',42.5],['qwen2.5-coder:7b',4.7]]],['Docker images',18.3,'No container uses them now.',[['ml-notebook',11.2],['old-website',4.6],['postgres:15',2.5]]],['Unity',16.4,'App, not opened since April.'],['Android emulator',11.2,'Pixel 6, not started since July.'],['Downloads',8.9,'Three installers.',[['Unity-Installer.dmg',4.2],['Xcode-26.xip',3.1],['Android-Studio.dmg',1.6]]]]]];
 
 const dagNr=m=>Math.floor((NU+Math.round(m))/1440),dagI=m=>(dagNr(m)%7+7)%7;
 const hm=m=>{const t=((NU+Math.round(m))%1440+1440)%1440;return pad(Math.floor(t/60))+':'+pad(t%60)};
@@ -76,7 +80,7 @@ const usage=()=>({big:1,html:`${se('5 hours')}<div class="nn-tl" data-m="300"><d
    const a=B.first();if(!a){const f=B.lim('c5');return{l:'Claude 5h resets at',r:"you'll make it",n:hm(f.r)}}
    if(a.leeg)return{l:`${a.n} is back${B.later(a.r,' ')} at`,r:'in '+dur(Math.floor(a.r-B.t)),n:hm(a.r)};
    return{l:`${a.n} runs out${B.later(a.t,' ')} at`,r:'in '+dur(Math.floor(a.t-B.t)),n:hm(a.t)}};
-  const lead=()=>{if(B.tab===1||B.x!==null)B.head()};
+  const lead=()=>{if(B.tab===2||B.x!==null)B.head()};
   const rows=$$('.nn-rw',el).map(r=>{const k=r.dataset.l,max=+r.closest('.nn-tl').dataset.m,o={k,hold:0,x:0},pc=x=>clamp(x/max*100,0,100),hd=$('.nn-hd',r),bn=$('.nn-bn',r),gp=$('.nn-gp',r),fl=$('.nn-fl',r),af=$('.nn-af',r),rs=$('.nn-rs',r),[a,b]=r.nextElementSibling.children;
    const held=()=>drag&&drag.k===k;
    // x is hoeveel minuten je nog door kunt
@@ -108,28 +112,35 @@ const usage=()=>({big:1,html:`${se('5 hours')}<div class="nn-tl" data-m="300"><d
   for(const o of rows)o.s.set(0);B.loop();B.subs.push(draw);
   this.enter=()=>{if(drag)return;for(const o of rows)o.s.set(0);draw()}}});
 
-/* ---------- Kosten ---------- */
-const cost=()=>({big:1,html:`<div class="nn-tw"></div><div class="nn-md"></div>${se('API keys','<span class="nn-tt"></span>')}<div class="nn-ap"></div>`,
- init(el,B){this.head=()=>({l:"On the API, you'd have paid",r:COST[B.pi][1],n:B.geld(COST[B.pi][2])});
-  $('.nn-md',el).innerHTML=MOD.map(m=>`<div class="nn-ln"><span>${m}</span><span class="nn-q"></span></div><div class="nn-br"><i></i></div>`).join('');
-  const tw=$('.nn-tw',el),qs=$$('.nn-md .nn-q',el),is=$$('.nn-md .nn-br i',el),ap=$('.nn-ap',el),tt=$('.nn-tt',el);
-  B.kiesrij(tw,COST.map(c=>c[0]),()=>B.pi,i=>B.periode(i),'Period');
-  const draw=()=>{const p=COST[B.pi][3];p.forEach((x,n)=>{zeg(qs[n],B.geld(x));is[n].style.setProperty('--w',x/p[0]*100+'%')});
-   tt.hidden=!B.keys.length;zeg(tt,`${B.geld(B.keys.reduce((s,k)=>s+Math.max(0,k.l-k.u),0))} left`);for(const x of [...ap.children])if(!B.keys.some(k=>k.id==x.dataset.k))x.remove();
-   if(!B.keys.length){ap.innerHTML='<p class="nn-q">No keys yet. <button type="button" class="nn-lk">Add one in Settings</button></p>';$('.nn-lk',ap).onclick=()=>{B.go(3);B.panes[3].add()};return}
-   B.keys.forEach(({id,p,n,u,l})=>{let e=$(`[data-k="${id}"]`,ap);if(!e){e=document.createElement('div');e.className='nn-ky';e.dataset.k=id;e.innerHTML=`<div class="nn-ln"><span><b class="nn-nn"></b> <span class="nn-q">${PROV[p]}</span></span><b class="nn-ov"><span></span> left</b></div><div class="nn-br"><i style="--w:0%"></i></div><div class="nn-ln nn-q"><span class="nn-us"></span><span class="nn-wh"></span></div>`;ap.append(e);e.offsetWidth}
-    const d=Math.floor(l/(u/7)),low=d<31;zeg($('.nn-nn',e),n);rol($('.nn-ov span',e),B.geld(Math.max(0,l-u)));$('.nn-br',e).classList.toggle('nn-w',low);$('.nn-br i',e).style.setProperty('--w',Math.min(100,u/l*100)+'%');zeg($('.nn-us',e),`${B.geld(u)} ${B.T<350?'':'used '}of ${B.geld(l)}`);zeg($('.nn-wh',e),u>=l?'limit reached':low?`runs out around December ${d}`:'enough for December')})};
-  draw();B.subs.push(draw)}});
+/* ---------- Draait ---------- */
+const running=()=>({big:1,cls:'nn-dk nn-rn',html:`<div class="nn-ls"></div><p class="nn-in" aria-live="polite"></p><div class="nn-ft"><button type="button" class="nn-go"></button></div>`,
+ init(el,B){const ls=$('.nn-ls',el),go=$('.nn-go',el),inn=$('.nn-in',el);let L=[],busy=0,ronde=0;
+  const gb=a=>a.reduce((s,x)=>s+x.gb,0),on=()=>L.filter(x=>x.on&&!x.gone),left=()=>L.filter(x=>x.left&&!x.gone);
+  this.head=()=>{const s=on(),l=left();if(s.length)return{l:'You get back',r:`by stopping ${s.length}`,n:nl(gb(s)),u:'GB RAM',wt:true};if(!l.length)return{l:'Nothing left running',r:'',n:'0',u:'GB RAM'};return{l:'Left running',r:`uses RAM · ${l.length} of ${L.filter(x=>!x.gone).length} · oldest ${age(Math.max(...l.map(x=>x.h)))}`,n:nl(gb(l)),u:'GB RAM'}};
+  const mk=([n,g,h,who,where],lf)=>{const x={n,gb:g,h,left:lf,where,on:0,meta:age(h)+(who?' · '+who:'')},e=x.e=document.createElement('div');e.className='nn-it';e.innerHTML=`<div class="nn-r" role="checkbox" tabindex="0" aria-label="${n}, ${nl(g)} GB of RAM, ${x.meta}"><i style="--w:${f1(Math.max(30,g/1.6*100))}%"></i>${TICK}<span class="nn-nm"><span>${n}</span><small>${x.meta}</small></span><span class="nn-g">${nl(g)} GB RAM</span></div>`;x.r=$('.nn-r',e);x.r._x=x;L.push(x);return x};
+  const hint=t=>inn.innerHTML=`<span class="nn-q">${t}</span>`,info=x=>{if(!busy)inn.innerHTML=`<b>${x.n}.</b> <span class="nn-q">${x.where}. Stop asks it to quit.</span>`};
+  const draw=()=>{for(const x of L){x.r.classList.toggle('nn-y',!!x.on);x.r.setAttribute('aria-checked',!!x.on)}const s=on(),lf=left(),sf=$('.nn-sf',ls);if(sf)zeg(sf,lf.length&&lf.every(x=>x.on)?'Select none':'Select all');go.disabled=!!busy||!s.length;zeg(go,busy?`Stopping ${busy} of ${s.length}`:s.length?`Stop ${s.length}`:'Nothing selected');if(B.tab===1||B.x!==null)B.head()};
+  const set=(x,v)=>{if(busy||x.gone)return;x.on=v;info(x);draw()};
+  const build=B.bouwDraait=()=>{ronde++;ls.innerHTML='';ls.scrollTop=0;L=[];busy=0;RN.forEach(([h,its],gi)=>{const g=document.createElement('div');g.className='nn-gr';g.setAttribute('role','group');g.setAttribute('aria-label',h);g.innerHTML=se(h,gi?'':'<button type="button" class="nn-lk nn-sf"></button>');ls.append(g);its.forEach(d=>g.append(mk(d,!gi).e))});
+   $('.nn-sf',ls).onclick=()=>{if(busy)return;const lf=left(),v=lf.every(x=>x.on)?0:1;lf.forEach(x=>x.on=v);draw()};hint('Tick what can stop. Stop asks it to quit; nothing is deleted.');draw()};
+  ls.addEventListener('click',e=>{const r=e.target.closest('.nn-r');if(r)set(r._x,r._x.on?0:1)});
+  ls.addEventListener('keydown',e=>{const r=e.target.closest('.nn-r');if(!r)return;const k=e.key;if(k===' '||k==='Enter'){e.preventDefault();set(r._x,r._x.on?0:1)}else if(k==='ArrowDown'||k==='ArrowUp'){e.preventDefault();const a=$$('.nn-r',ls).filter(y=>y.offsetParent),n=a[a.indexOf(r)+(k==='ArrowDown'?1:-1)];n&&n.focus()}});
+  for(const t of ['pointerover','focusin'])ls.addEventListener(t,e=>{const r=e.target.closest('.nn-r');if(r)info(r._x)});
+  const stop=B.stop=()=>{const t=on();if(busy||!t.length)return;const s=gb(t),wait=still.matches?0:420,r=ronde;busy=1;draw();t.forEach((x,n)=>B.wacht(()=>{if(r!==ronde)return;busy=n+1;x.e.classList.add('nn-bye');draw()},n*wait));
+   B.wacht(()=>{if(r!==ronde)return;t.forEach(x=>{x.e.style.display='none';x.gone=1;x.on=0});$$('.nn-gr',ls).forEach((g,i)=>{g.hidden=!L.some(x=>!x.gone&&x.left===!i)});busy=0;inn.innerHTML=`<b>${t.length} stopped, ${nl(s)} GB RAM free again.</b>`;draw();B.fit();B.meld('gestopt',f1(s))},t.length*wait+(still.matches?0:420))};
+  go.onclick=stop;
+  B.kiesDraait=wat=>{if(busy)return;for(const x of L)x.on=!x.gone&&(wat==='achtergebleven'?x.left:[].concat(wat||[]).includes(x.n))?1:0;const n=L.filter(x=>x.on).pop();if(n)info(n);else hint('Tick what can stop. Stop asks it to quit; nothing is deleted.');draw()};
+  build()}});
 
 /* ---------- Schijf ---------- */
 const disk=()=>({big:1,cls:'nn-dk',html:`<div class="nn-ls"></div><p class="nn-in" aria-live="polite"></p><div class="nn-ft"><button type="button" class="nn-no" hidden>Cancel</button><button type="button" class="nn-go"></button></div>`,
  init(el,B){const ls=$('.nn-ls',el),go=$('.nn-go',el),no=$('.nn-no',el),inn=$('.nn-in',el);let L=[],base=FREE,busy=0,ask=0,hit=null,ronde=0;
   const full=x=>{const d=7+dagNr(Math.floor(B.t))+Math.round((FREE+x)/GROW);return d<=31?'December '+d:d<=62?'January '+(d-31):'February '+(d-62)};
   const leaf=x=>!x.kids&&!x.gone,gb=()=>L.filter(x=>leaf(x)&&x.on).reduce((s,x)=>s+x.gb,0),info=x=>{if(!ask&&!busy)inn.innerHTML=`<b>${x.n}.</b> <span class="nn-q">${x.t}</span>`},size=s=>(Math.round(s)<1?nl(s):Math.round(s))+' GB';
-  this.head=()=>{const s=gb();if(s)return{l:'You free',r:Math.round(base+s)+' GB free after this',n:s<10?nl(Math.round(s*10)/10):String(Math.round(s)),u:'GB',wt:true};const v=B.veilig();return{l:'Can go',r:Math.round(base)+' GB free · full by '+full(base-FREE),n:v<10?nl(Math.round(v*10)/10):String(Math.round(v)),u:'GB'}};
+  this.head=()=>{const s=gb(),tr=L.filter(x=>leaf(x)&&x.on&&x.aw==='to the Trash').reduce((a,x)=>a+x.gb,0),rn=s-tr;if(s)return{l:'You free',r:!tr?Math.round(base+s)+' GB free after this':rn<.5?'free once the Trash is emptied':`${size(rn)} now · ${size(tr)} after the Trash`,n:s<10?nl(Math.round(s*10)/10):String(Math.round(s)),u:'GB',wt:true};const v=B.veilig();return{l:'Can go',r:Math.round(base)+' GB free · full by '+full(base-FREE),n:v<10?nl(Math.round(v*10)/10):String(Math.round(v)),u:'GB'}};
   B.veilig=()=>L.filter(x=>leaf(x)&&x.safe).reduce((s,x)=>s+x.gb,0);
   B.schijf=()=>({gekozen:f1(gb()),vrij:Math.round(base),straks:Math.round(base+gb())});
-  const mk=(n,g,t,safe,par)=>{const x={n,gb:g,t,safe,par,on:0},e=x.e=document.createElement('div');e.className='nn-it'+(par?' nn-sub':'');e.innerHTML=`<div class="nn-r" role="checkbox" tabindex="0" aria-label="${n}, ${nl(g)} GB. ${t}"><i style="--w:${par?100:f1(Math.max(30,g/22.6*100))}%"></i>${TICK}<span class="nn-nm">${n}</span><span class="nn-g">${nl(g)} GB</span></div>`;x.r=$('.nn-r',e);x.r._x=x;L.push(x);return x};
+  const mk=(n,g,t,safe,par)=>{const x={n,gb:g,t,safe,par,on:0,aw:AW[par?par.n:n]||'to the Trash'},e=x.e=document.createElement('div');e.className='nn-it'+(par?' nn-sub':'');e.innerHTML=`<div class="nn-r" role="checkbox" tabindex="0" aria-label="${n}, ${nl(g)} GB. ${t}"><i style="--w:${par?100:f1(Math.max(30,g/22.6*100))}%"></i>${TICK}<span class="nn-nm">${n}</span><span class="nn-aw">${x.aw}</span><span class="nn-g">${nl(g)} GB</span></div>`;x.r=$('.nn-r',e);x.r._x=x;L.push(x);return x};
   const up=x=>{if(x.kids)x.on=x.kids.every(k=>k.gone||k.on)?1:0},put=(x,on)=>{if(x.kids)x.kids.forEach(k=>{if(!k.gone)k.on=on});x.on=on;if(x.par)up(x.par)},set=(x,on)=>{if(busy||x.gone)return;ask=0;put(x,on);info(x);draw()};
   const tops=()=>L.filter(x=>!x.gone&&x.on&&!(x.par&&x.par.on)),risk=()=>tops().filter(x=>!x.safe).map(x=>x.n);
   let wasGb=0;
@@ -159,39 +170,24 @@ const disk=()=>({big:1,cls:'nn-dk',html:`<div class="nn-ls"></div><p class="nn-i
   build()}});
 
 /* ---------- Instellingen ---------- */
-const prefs=()=>({html:`<div class="nn-v1">${se('Forecast with the pace of the last')}<div class="nn-s1"></div><p class="nn-q nn-out" aria-live="polite"></p>${se('Heads-up when this much time is left')}<div class="nn-s2"></div>${se('Place on your screen')}<div class="nn-s3"></div>${se('Show costs in')}<div class="nn-s4"></div><p class="nn-q nn-out nn-ko" aria-live="polite" hidden>€1 is $1.08, the rate of December 8.</p>${se('API keys','<button type="button" class="nn-lk nn-ad">Add key</button>')}<div class="nn-kl"></div>${se('App')}<div class="nn-op"><span>Shortcut to open</span><button type="button" class="nn-hk"></button></div><div class="nn-op"><span>Open at login</span><button type="button" class="nn-swt" role="switch" aria-label="Open at login"></button></div><div class="nn-op"><span>NibbleNotch</span><button type="button" class="nn-hk nn-qt" aria-label="Quit NibbleNotch">Quit</button></div></div>
-<div class="nn-v2" hidden><p class="nn-lbl">Key</p><div class="nn-fld nn-kf"></div><p class="nn-st" aria-live="polite"></p><div class="nn-ex"><p class="nn-q">This is an example. Pick a key to paste:</p><div class="nn-sg"><button type="button">Anthropic</button><button type="button">OpenAI</button><button type="button">OpenRouter</button><button type="button">Regular key</button></div></div><label class="nn-lbl nn-l2">Name<input class="nn-fld nn-nm2" maxlength="24" placeholder="For example: website" autocomplete="off" spellcheck="false"></label><div class="nn-own"><div class="nn-op"><b>Monthly limit</b><span class="nn-stp"><button type="button" aria-label="Lower limit">−</button><b></b><button type="button" aria-label="Raise limit">+</button></span></div><p class="nn-q nn-od"></p></div><div class="nn-sv"><button type="button" class="nn-go"></button><button type="button" class="nn-del">Delete this key</button></div><div class="nn-cf" hidden><p></p><div class="nn-ft"><button type="button" class="nn-no">Cancel</button><button type="button" class="nn-go">Delete</button></div></div></div>`,
- init(el,B){const c=B.cf;B.kiesrij($('.nn-s1',el),TW,()=>c.w,i=>B.tempo(i),'Pace');B.kiesrij($('.nn-s2',el),SG,()=>c.sig,i=>{c.sig=i},'Heads-up');B.kiesrij($('.nn-s3',el),['Automatic','Notch','Menu bar'],()=>c.m,i=>B.plek(i),'Place');B.kiesrij($('.nn-s4',el),['Dollars','Euros'],()=>c.eur,i=>B.valuta(i),'Currency');
-  const v1=$('.nn-v1',el),v2=$('.nn-v2',el),nm=$('.nn-nm2',el),kf=$('.nn-kf',el),st=$('.nn-st',el),go=$('.nn-sv .nn-go',el),own=$('.nn-own',el),cf=$('.nn-cf',el),sv0=$('.nn-sv',el),[sa,sv,sb]=$('.nn-stp',el).children;let cur=null,busy=0,kid=2;
-  const upd=()=>{if(B.tab===3)B.head();B.fit()};
-  const ok=()=>{go.disabled=!!busy||!cur.p||!nm.value.trim();zeg(go,!cur.p?'Paste your key first':!nm.value.trim()?'Give the key a name':'Save');own.hidden=cur.p!=='an';zeg(sv,'$'+cur.l);zeg($('.nn-od',el),`Anthropic doesn't share your limit. Enter it yourself${c.eur?', in dollars':''}.`);upd()};
-  const form=k=>{cur=k?{...k}:{id:0,p:'',n:'',l:50};busy=0;v1.hidden=true;v2.hidden=false;cf.hidden=true;sv0.hidden=false;nm.value=cur.n;kf.className='nn-fld nn-kf'+(k?' nn-on':'');kf.textContent=k?'••••••••••••••••'+k.k:'Paste your key here';st.textContent=k?PROV[k.p]:'';$('.nn-ex',el).hidden=!!k;$('.nn-del',el).hidden=!k;ok();B.wacht(()=>{if(B.tab===3&&cur&&B.bed)(k?nm:$('.nn-ex button',el)).focus({preventScroll:true})},still.matches?0:260)};
-  const back=()=>{const id=cur&&cur.id,had=binnen(el)||binnen(B.kop);cur=null;v2.hidden=true;v1.hidden=false;upd();if(had)($(`.nn-kr[data-k="${id}"]`,el)||$('.nn-ad',el)).focus({preventScroll:true})};
-  this.head=()=>cur?{l:cur.id?'Edit key':'Add key',back}:{l:'Settings'};this.add=()=>form();this.dicht=()=>{cur=null;busy=0;v2.hidden=true;v1.hidden=false};
-  $('.nn-ad',el).onclick=()=>form();nm.oninput=ok;nm.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();if(!go.disabled)go.click()}if(e.key==='Escape')back()};v2.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur){e.stopPropagation();cf.hidden?back():$('.nn-no',cf).click()}});
-  const mv=d=>{cur.l=clamp(cur.l+d,25,500);ok()};sa.onclick=()=>mv(-25);sb.onclick=()=>mv(25);
-  $$('.nn-ex .nn-sg button',el).forEach((b,n)=>b.onclick=()=>{if(busy)return;const me=cur,p=['an','oa','or'][n];busy=1;cur.p='';kf.className='nn-fld nn-kf nn-on';st.textContent='';ok();let i=0;
-   const end=()=>{busy=0;if(cur!==me)return;if(!p){kf.className='nn-fld nn-kf nn-on nn-bad';st.innerHTML="This key can't read usage. <b>Paste an Admin key.</b>";ok();return}cur.p=p;[cur.u,cur.l]=EX[p];cur.k=['a9Kd','T4wz','c20P','m30d','Vb7x'][kid%5];kf.textContent='••••••••••••••••'+cur.k;st.textContent=PROV[p]+' key recognized.';ok();if(!nm.value.trim())nm.focus({preventScroll:true})};
-   if(still.matches){end();return}const stap=()=>{i+=2;if(cur!==me){busy=0;return}kf.textContent='•'.repeat(i);B.wacht(i>=20?end:stap,i>=20?350:26)};B.wacht(stap,26)});
-  go.onclick=()=>{const n=nm.value.trim();if(!cur.p||!n)return;if(cur.id){const k=B.keys.find(k=>k.id===cur.id);k.n=n;k.l=cur.l}else B.keys.push({...cur,id:++kid,n});B.chg();back();B.fit()};
-  $('.nn-del',el).onclick=()=>{$('p',cf).textContent=`Delete ${cur.n}? To get it back, you'll have to paste the key again.`;sv0.hidden=true;cf.hidden=false;upd();$('.nn-no',cf).focus({preventScroll:true})};$('.nn-no',cf).onclick=()=>{cf.hidden=true;sv0.hidden=false;upd();$('.nn-del',el).focus({preventScroll:true})};$('.nn-go',cf).onclick=()=>{B.keys=B.keys.filter(k=>k.id!==cur.id);B.chg();back();B.fit()};
-  const hk=$('.nn-hk',el),swt=$('.nn-swt',el);let rec=0;hk.onclick=()=>{rec=1;hk.textContent='Press keys'};hk.onblur=()=>{rec=0;hk.textContent=c.hk};hk.onkeydown=e=>{if(!rec)return;e.stopPropagation();if(e.key==='Tab')return;e.preventDefault();if(e.key==='Escape'){rec=0;hk.textContent=c.hk;return}const k=combo(e);if(k){rec=0;c.hk=k;B.chg()}};swt.onclick=()=>{c.log=c.log?0:1;B.chg()};$('.nn-qt',el).onclick=()=>B.quit(true);
-  let hadKl='';
-  const draw=()=>{if(!rec)hk.textContent=c.hk;hk.setAttribute('aria-label','Change shortcut, now '+c.hk);swt.setAttribute('aria-checked',!!c.log);this.loop();$('.nn-ko',el).hidden=!c.eur;
-   const kl=$('.nn-kl',el),h=B.keys.map(k=>`<button type="button" class="nn-kr" data-k="${k.id}" aria-label="Edit ${esc(k.n)}"><span><b>${esc(k.n)}</b> <span class="nn-q">${PROV[k.p]} ••••${k.k}</span></span>${CHEV}</button>`).join('')||'<p class="nn-q nn-ek">No keys yet.</p>';if(h!==hadKl){hadKl=h;kl.innerHTML=h;$$('.nn-kr',kl).forEach(b=>b.onclick=()=>form(B.keys.find(k=>k.id==b.dataset.k)))}};
+const prefs=()=>({html:`<div class="nn-v1">${se('Forecast with the pace of the last')}<div class="nn-s1"></div><p class="nn-q nn-out" aria-live="polite"></p>${se('Heads-up when this much time is left')}<div class="nn-s2"></div><div class="nn-op"><span>Heads-up about cleaning up</span><button type="button" class="nn-swt nn-cu" role="switch" aria-label="Heads-up about cleaning up"></button></div>${se('Place on your screen')}<div class="nn-s3"></div>${se('App')}<div class="nn-op"><span>Shortcut to open</span><button type="button" class="nn-hk"></button></div><div class="nn-op"><span>Open at login</span><button type="button" class="nn-swt nn-lg" role="switch" aria-label="Open at login"></button></div><div class="nn-op"><span>NibbleNotch</span><button type="button" class="nn-hk nn-qt" aria-label="Quit NibbleNotch">Quit</button></div></div>`,
+ init(el,B){const c=B.cf;B.kiesrij($('.nn-s1',el),TW,()=>c.w,i=>B.tempo(i),'Pace');B.kiesrij($('.nn-s2',el),SG,()=>c.sig,i=>{c.sig=i},'Heads-up');B.kiesrij($('.nn-s3',el),['Automatic','Notch','Menu bar'],()=>c.m,i=>B.plek(i),'Place');
+  this.head=()=>({l:'Settings'});this.dicht=()=>{};
+  const hk=$('.nn-hk',el),lg=$('.nn-lg',el),cu=$('.nn-cu',el);let rec=0;hk.onclick=()=>{rec=1;hk.textContent='Press keys'};hk.onblur=()=>{rec=0;hk.textContent=c.hk};hk.onkeydown=e=>{if(!rec)return;e.stopPropagation();if(e.key==='Tab')return;e.preventDefault();if(e.key==='Escape'){rec=0;hk.textContent=c.hk;return}const k=combo(e);if(k){rec=0;c.hk=k;B.chg()}};lg.onclick=()=>{c.log=c.log?0:1;B.chg()};cu.onclick=()=>{c.cu=c.cu?0:1;B.chg()};$('.nn-qt',el).onclick=()=>B.quit(true);
+  const draw=()=>{if(!rec)hk.textContent=c.hk;hk.setAttribute('aria-label','Change shortcut, now '+c.hk);lg.setAttribute('aria-checked',!!c.log);cu.setAttribute('aria-checked',!!c.cu);this.loop()};
   this.loop=()=>{const a=B.first();zeg($('.nn-out',el),a?a.leeg?`${a.n} is out now.`:`Then ${a.n} runs out ${B.when(a.t)}.`:'Then everything lasts until the reset.')};
   draw();B.subs.push(draw)}});
 
 /* ---------- het scherm: notch of menubalk, één icoon, drie tabs en instellingen ---------- */
-const TABS=40,KOP=[56,152],NAAM=['schijf','verbruik','kosten','instellingen'],TITEL=['Disk','Usage','Costs','Settings'],ALLE=new Set();let teller=0;
+const TABS=40,KOP=[56,152],NAAM=['schijf','draait','verbruik','instellingen'],TITEL=['Disk','Running','Usage','Settings'],ALLE=new Set();let teller=0;
 const BG={lila:['#E9D8FF','#F8F2FF'],oranje:['#FF5A1F','#FFB595']};
 const tabNr=t=>{if(typeof t!=='string')return clamp(Math.round(+t||0),0,3);const i=NAAM.indexOf(t.toLowerCase());return i<0?0:i};
 
 class Paneel{
   constructor(host,o){
-    this.o_=o;this.subs=[];this.springs=[];this.timers=new Set();this.cf={w:0,sig:1,m:0,log:1,hk:'⌃⌥N',eur:0};this.keys=SLEUTELS();this.pi=1;this.t=0;this.vul=1;this.x=null;this.ew=66;this.sw=270;this.tc=[];
+    this.o_=o;this.subs=[];this.springs=[];this.timers=new Set();this.cf={w:0,sig:1,m:0,log:1,cu:1,hk:'⌃⌥N'};this.t=0;this.vul=1;this.x=null;this.ew=66;this.sw=270;this.tc=[];
     const id='nn'+ ++teller,bg=o.achtergrond,R=this.root=document.createElement('div');R.className='nn'+(bg?'':' nn-los');
-    this.panes=[disk(),usage(),cost(),prefs()];
+    this.panes=[disk(),running(),usage(),prefs()];
     R.innerHTML=`<div class="nn-mac${bg?' nn-bg':''}"><div class="nn-mb"${o.menubalk?'':' hidden'}><span><b>${esc(o.programma||'')}</b></span><span><button type="button" class="nn-mi" aria-label="NibbleNotch">${N}</button><span class="nn-klok"></span></span></div><div class="nn-nt"></div><div class="nn-isle"><div class="nn-cl"><button type="button" class="nn-strip" aria-label="NibbleNotch">${N}<span class="nn-ear"></span></button><button type="button" class="nn-sig" tabindex="-1"><span></span></button><div class="nn-body"><div class="nn-tabs" role="tablist" aria-label="NibbleNotch"><span class="nn-pill"></span>${TITEL.slice(0,3).map((t,i)=>`<button type="button" role="tab" id="${id}t${i}" aria-controls="${id}p${i}">${t}</button>`).join('')}</div><button type="button" class="nn-gear" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path stroke-linejoin="round" d="M10.3 2.8h3.4l.6 2.7 1.9 1.1 2.6-.8 1.7 2.9-2 1.9v2.2l2 1.9-1.7 2.9-2.6-.8-1.9 1.1-.6 2.7h-3.4l-.6-2.7-1.9-1.1-2.6.8-1.7-2.9 2-1.9v-2.2l-2-1.9 1.7-2.9 2.6.8 1.9-1.1z"/></svg></button>
 <div class="nn-kop"><div class="nn-sr nn-kt" role="heading" aria-level="3"></div><div class="nn-k1"><button type="button" class="nn-bk" aria-label="Back to Settings" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span aria-hidden="true"></span></button><b aria-hidden="true"></b><span class="nn-kf1" aria-hidden="true"></span></div><div class="nn-num" aria-hidden="true"><span class="nn-big"></span><em></em></div></div>
 <div class="nn-vp">${this.panes.map((p,i)=>`<div class="nn-pn ${p.cls||''}" id="${id}p${i}" ${i<3?`role="tabpanel" aria-labelledby="${id}t${i}"`:'role="region" aria-label="Settings"'}>${p.html}</div>`).join('')}</div></div></div></div><button type="button" class="nn-re" hidden>Open NibbleNotch</button></div>`;
@@ -211,7 +207,7 @@ class Paneel{
     this.tab=this.from=this.to=tabNr(o.tab);this.isOpen=!!o.open;this.maat();this.head();this.aim(true);
     let rw=R.clientWidth,rh=R.clientHeight;this.ro=new ResizeObserver(()=>{const w=R.clientWidth,h=R.clientHeight;if(w===rw&&(o.hoogte!=='vul'||h===rh))return;rw=w;rh=h;this.passend()});this.ro.observe(R);
     ALLE.add(this)}
-  beginwaarden(){const o=this.o_;Object.assign(this.cf,{w:clamp(+o.tempo||0,0,3),sig:1,m:o.plek==='menu'?2:0,log:1,hk:'⌃⌥N',eur:o.valuta==='eur'?1:0});this.pi=clamp(o.periode??1,0,2);this.eigen=o.seintje||''}
+  beginwaarden(){const o=this.o_;Object.assign(this.cf,{w:clamp(+o.tempo||0,0,3),sig:1,m:o.plek==='menu'?2:0,log:1,cu:1,hk:'⌃⌥N'});this.eigen=o.seintje||''}
   veer(...a){const s=veer(...a);this.springs.push(s);return s}
   wacht(f,ms){const id=setTimeout(()=>{this.timers.delete(id);f()},ms);this.timers.add(id);return id}
   meld(n,w){if(this.ready&&this.o_.bij&&!this.stilte)this.o_.bij(n,w)}
@@ -225,7 +221,6 @@ class Paneel{
   later(m,voor){return this.ver(m)?voor+DAYF[dagI(m)]:''}
   clock(m){return(this.ver(m)?DAYA[dagI(m)]+' ':'')+hm(m)}
   when(m){return(this.ver(m)?DAYF[dagI(m)]+' ':'')+'at '+hm(m)}
-  geld(n){return this.cf.eur?'€'+punt(n/KOERS):'$'+punt(n)}
   chg(){for(const f of this.subs)f();this.head();this.fit()}
   kiesrij(el,opts,get,set,naam){el.classList.add('nn-sg');el.setAttribute('role','group');el.setAttribute('aria-label',naam);el.innerHTML=opts.map(o=>`<button type="button">${o}</button>`).join('');const bs=[...el.children],mark=()=>bs.forEach((b,n)=>b.setAttribute('aria-pressed',n===get()));bs.forEach((b,n)=>b.onclick=()=>{set(n);this.chg()});this.subs.push(mark);mark()}
 
@@ -273,8 +268,6 @@ class Paneel{
     this.eigen=typeof tekst==='string'&&tekst?tekst:'';this.sein(true);const was=this.isOpen;if(was)this.show(false);const aan=()=>{this.q.go(1);this.aria();if(sec)this.st=this.wacht(()=>{this.q.go(0);this.aria()},sec*1000)};was&&!still.matches?this.st=this.wacht(aan,420):aan()}
   plek(i){const was=this.menu;this.cf.m=i;if(was===this.menu)return;const o=this.isOpen;this.isOpen=false;this.q.set(0);this.maat();this.loop();this.aim(true);if(o)this.show(true);this.meld('plek',this.menu?'menu':'notch')}
   tempo(i){if(this.cf.w===i)return;this.cf.w=i;this.meld('tempo',i)}
-  periode(i){if(this.pi===i)return;this.pi=i;this.meld('periode',i)}
-  valuta(i){if(this.cf.eur===i)return;this.cf.eur=i;this.meld('valuta',i?'eur':'usd')}
   zetTijd(m){this.t=m;zeg(this.klok,hm(Math.floor(m)));this.loop();this.panes[3].loop();if(this.tab===0)this.head();
     const a=this.first(),g=SGM[this.cf.sig],bijna=!!(a&&!a.leeg&&g&&a.t-m<=g);if(bijna&&!this.bijna&&this.bijna!==undefined)this.meld('bijnaOp',a.n);this.bijna=bijna}
   bedien(aan){this.bed=!!aan;const R=this.root;this.mac.inert=!aan;R.classList.toggle('nn-kijk',!aan);R.setAttribute('role',aan?'group':'img');this.label()}
@@ -307,13 +300,13 @@ class Paneel{
     const n=this.kn.x,m=this.num.style;m.opacity=f2(clamp(n*1.6-.6,0,1));m.transform=n===1?'':`translateY(${f1((1-n)*-14)}px) scale(${f3(mix(.8,1,n))})`;m.visibility=n<.02?'hidden':'inherit';this.vp.style.transform=`translateY(${f1(mix(KOP[0],KOP[1],n)-6)}px)`;
     const p=this.p.x,d=Math.sign(this.to-this.from);this.pn.forEach((e,i)=>{const on=i===this.to,off=i===this.from&&d&&p<.995;e.style.visibility=on||off?'inherit':'hidden';if(on){e.style.transform=d&&p!==1?`translateX(${f1(d*(1-p)*T)}px)`:'';e.style.opacity=f2(d?clamp(p*1.3-.3,0,1):1)}else if(off){e.style.transform=`translateX(${f1(-d*p*T)}px)`;e.style.opacity=f2(clamp(1-p*1.3,0,1))}});
     const k=this.pl.x,kk=clamp(k,-.04,2.04),tw=(T-88)/3,sv=clamp(Math.abs(this.pl.v)*2,0,18);this.pill.style.cssText=`left:${f1(3+kk*tw-sv/2)}px;width:${f1(tw-6+sv)}px;opacity:${f2(clamp(1-(k-2)*2,0,1))}`}
-  terug(){for(const t of this.timers)clearTimeout(t);this.timers.clear();this.stilte=1;this.los();for(const s of this.springs)s.set(s.to);this.x=null;this.vul=1;this.root.style.setProperty('--vul',1);this.mac.classList.remove('nn-quit');this.re.hidden=true;const o=this.o_;this.keys=SLEUTELS();this.beginwaarden();this.panes[3].dicht();this.trek(null,true);this.bouw();this.q.set(0);
+  terug(){for(const t of this.timers)clearTimeout(t);this.timers.clear();this.stilte=1;this.los();for(const s of this.springs)s.set(s.to);this.x=null;this.vul=1;this.root.style.setProperty('--vul',1);this.mac.classList.remove('nn-quit');this.re.hidden=true;const o=this.o_;this.beginwaarden();this.panes[3].dicht();this.trek(null,true);this.bouw();this.bouwDraait();this.q.set(0);
     this.tab=this.from=this.to=tabNr(o.tab);this.isOpen=!!o.open;this.maat();this.bijna=undefined;this.zetTijd(min(o.klok));for(const f of this.subs)f();for(const s of this.springs)s.set(s.to);this.seen=undefined;this.head();this.fit();this.aim(true);this.label();this.stilte=0}
   weg_(){for(const t of this.timers)clearTimeout(t);for(const s of this.springs)live.delete(s);this.ready=0;vuil.delete(this);this.ro.disconnect();ALLE.delete(this);this.root.remove();if(!this.host.firstChild)this.host.append(...this.oud)}
 }
 
 /* ---------- wat de site krijgt ---------- */
-const BASIS={plek:'notch',menubalk:true,programma:'Xcode',notch:true,achtergrond:true,menubalkKleur:'',tab:'verbruik',open:true,bedienbaar:true,schaal:1,hoogte:null,klok:0,tempo:0,periode:1,valuta:'usd',seintje:'',label:'',bij:null};
+const BASIS={plek:'notch',menubalk:true,programma:'Xcode',notch:true,achtergrond:true,menubalkKleur:'',tab:'verbruik',open:true,bedienbaar:true,schaal:1,hoogte:null,klok:0,tempo:0,seintje:'',label:'',bij:null};
 function app(el,opties){if(typeof el==='string')el=document.querySelector(el);if(!el)throw new Error('NN.app: dit element bestaat niet');const P=new Paneel(el,{...BASIS,...opties}),c={
   el:P.root,
   open(){P.show(true);return c},close(){P.show(false);return c},wissel(){P.show(!P.isOpen);return c},
@@ -322,9 +315,8 @@ function app(el,opties){if(typeof el==='string')el=document.querySelector(el);if
   tijd(m){P.zetTijd(min(m));return c},
   tempo(i){i=clamp(Math.round(i),0,3);if(i!==P.cf.w){P.tempo(i);P.chg()}return c},
   sleep(m){P.trek(m==null?null:min(m));return c},
-  periode(i){i=clamp(Math.round(i),0,2);if(i!==P.pi){P.periode(i);P.chg()}return c},
   kies(n){P.kies(n);return c},verwijder(){P.weg();return c},
-  valuta(v){const i=v==='eur'?1:0;if(i!==P.cf.eur){P.valuta(i);P.chg()}return c},
+  kiesDraait(n){P.kiesDraait(n);return c},stop(){P.stop();return c},
   plek(p){const i=p==='menu'?2:0;if((i===2)!==P.menu){P.plek(i);P.chg()}return c},
   bedien(aan){P.bedien(aan);return c},
   schaal(s){P.o_.schaal=s;P.passend();return c},
