@@ -76,7 +76,7 @@ const usage=()=>({big:1,html:`${se('5 hours')}<div class="nn-tl" data-m="300"><d
    const a=B.first();if(!a){const f=B.lim('c5');return{l:'Claude 5h resets at',r:"you'll make it",n:hm(f.r)}}
    if(a.leeg)return{l:`${a.n} is back${B.later(a.r,' ')} at`,r:'in '+dur(Math.floor(a.r-B.t)),n:hm(a.r)};
    return{l:`${a.n} runs out${B.later(a.t,' ')} at`,r:'in '+dur(Math.floor(a.t-B.t)),n:hm(a.t)}};
-  const lead=()=>{if(B.tab===0||B.x!==null)B.head()};
+  const lead=()=>{if(B.tab===1||B.x!==null)B.head()};
   const rows=$$('.nn-rw',el).map(r=>{const k=r.dataset.l,max=+r.closest('.nn-tl').dataset.m,o={k,hold:0,x:0},pc=x=>clamp(x/max*100,0,100),hd=$('.nn-hd',r),bn=$('.nn-bn',r),gp=$('.nn-gp',r),fl=$('.nn-fl',r),af=$('.nn-af',r),rs=$('.nn-rs',r),[a,b]=r.nextElementSibling.children;
    const held=()=>drag&&drag.k===k;
    // x is hoeveel minuten je nog door kunt
@@ -99,7 +99,7 @@ const usage=()=>({big:1,html:`${se('5 hours')}<div class="nn-tl" data-m="300"><d
   const as=$$('.nn-tl',el).map((t,i)=>{const ax=$('.nn-ax',t),max=+t.dataset.m,stap=i?1440:60;let had='';return()=>{const now=NU+B.t,ks=[];for(let k=Math.ceil((now+.01)/stap)*stap;k-now<max;k+=stap)ks.push(k);
    if(ks.join()!==had){had=ks.join();ax.innerHTML=ks.map(k=>`<span>${i?DAY[(k/1440%7+7)%7]:pad(((k/60)%24+24)%24)+':00'}</span>`).join('')}
    ks.forEach((k,n)=>{const p=k-now,s=ax.children[n].style;s.left=f2(i?Math.max(2,p/max*100):p/max*100)+'%';s.opacity=f2(i?clamp(p/40,0,1)*clamp((max-100-p)/300,0,1):clamp((p-12)/16,0,1)*clamp((max-14-p)/16,0,1))})}});
-  const oor=()=>{const a=B.first();B.oor(a?a.leeg?'out':B.clock(a.t):Math.floor(B.lim('c5').u)+'%');B.auto=a?a.leeg?`${a.n} is out`:`${a.n} runs out ${B.when(a.t)}`:'Everything lasts until the reset';B.sein()};
+  const oor=()=>{const a=B.first(),v=B.veilig?Math.round(B.veilig()):0,urgent=a&&(a.leeg||a.t-B.t<=60);B.oor(urgent||(a&&!v)?a.leeg?'out':B.clock(a.t):v?v+' GB':Math.floor(B.lim('c5').u)+'%');B.auto=a?a.leeg?`${a.n} is out`:`${a.n} runs out ${B.when(a.t)}`:'Everything lasts until the reset';B.sein()};
   B.loop=()=>{for(const f of as)f();for(const o of rows)o.loop();oor();lead()};
   B.trek=(m,hard)=>{const o=rows[0];if(m===null){for(const x of rows)x.los(hard)}else o.naar(m,1)};
   B.balken=()=>{for(const o of rows)o.s.cb(o.s.x)};
@@ -126,14 +126,15 @@ const disk=()=>({big:1,cls:'nn-dk',html:`<div class="nn-ls"></div><p class="nn-i
  init(el,B){const ls=$('.nn-ls',el),go=$('.nn-go',el),no=$('.nn-no',el),inn=$('.nn-in',el);let L=[],base=FREE,busy=0,ask=0,hit=null,ronde=0;
   const full=x=>{const d=7+dagNr(Math.floor(B.t))+Math.round((FREE+x)/GROW);return d<=31?'December '+d:d<=62?'January '+(d-31):'February '+(d-62)};
   const leaf=x=>!x.kids&&!x.gone,gb=()=>L.filter(x=>leaf(x)&&x.on).reduce((s,x)=>s+x.gb,0),info=x=>{if(!ask&&!busy)inn.innerHTML=`<b>${x.n}.</b> <span class="nn-q">${x.t}</span>`},size=s=>(Math.round(s)<1?nl(s):Math.round(s))+' GB';
-  this.head=()=>{const s=gb();return{l:s?'Free after this':'Free now',r:'full by '+full(base-FREE+s),n:String(Math.round(base+s)),u:'GB',wt:!!s}};
+  this.head=()=>{const s=gb();if(s)return{l:'You free',r:Math.round(base+s)+' GB free after this',n:s<10?nl(Math.round(s*10)/10):String(Math.round(s)),u:'GB',wt:true};const v=B.veilig();return{l:'Can go',r:Math.round(base)+' GB free · full by '+full(base-FREE),n:v<10?nl(Math.round(v*10)/10):String(Math.round(v)),u:'GB'}};
+  B.veilig=()=>L.filter(x=>leaf(x)&&x.safe).reduce((s,x)=>s+x.gb,0);
   B.schijf=()=>({gekozen:f1(gb()),vrij:Math.round(base),straks:Math.round(base+gb())});
   const mk=(n,g,t,safe,par)=>{const x={n,gb:g,t,safe,par,on:0},e=x.e=document.createElement('div');e.className='nn-it'+(par?' nn-sub':'');e.innerHTML=`<div class="nn-r" role="checkbox" tabindex="0" aria-label="${n}, ${nl(g)} GB. ${t}"><i style="--w:${par?100:f1(Math.max(30,g/22.6*100))}%"></i>${TICK}<span class="nn-nm">${n}</span><span class="nn-g">${nl(g)} GB</span></div>`;x.r=$('.nn-r',e);x.r._x=x;L.push(x);return x};
   const up=x=>{if(x.kids)x.on=x.kids.every(k=>k.gone||k.on)?1:0},put=(x,on)=>{if(x.kids)x.kids.forEach(k=>{if(!k.gone)k.on=on});x.on=on;if(x.par)up(x.par)},set=(x,on)=>{if(busy||x.gone)return;ask=0;put(x,on);info(x);draw()};
   const tops=()=>L.filter(x=>!x.gone&&x.on&&!(x.par&&x.par.on)),risk=()=>tops().filter(x=>!x.safe).map(x=>x.n);
   let wasGb=0;
   const draw=()=>{for(const x of L){const part=x.kids&&!x.on&&x.kids.some(k=>k.on&&!k.gone);x.r.classList.toggle('nn-y',!!x.on);x.r.classList.toggle('nn-pt',!!part);x.r.setAttribute('aria-checked',part?'mixed':!!x.on)}
-   const s=gb(),sf=$('.nn-sf',ls),safe=L.filter(x=>x.safe&&leaf(x));if(sf)zeg(sf,safe.length&&safe.every(x=>x.on)?'Select none':'Select all');no.hidden=!ask;go.disabled=!!busy||!s;zeg(go,s?`Delete ${size(s)}`:'Nothing selected');if(B.tab===2||B.x!==null)B.head();if(s!==wasGb){wasGb=s;B.meld('kies',f1(s))}};
+   const s=gb(),sf=$('.nn-sf',ls),safe=L.filter(x=>x.safe&&leaf(x));if(sf)zeg(sf,safe.length&&safe.every(x=>x.on)?'Select none':'Select all');no.hidden=!ask;go.disabled=!!busy||!s;zeg(go,s?`Delete ${size(s)}`:'Nothing selected');if(B.tab===0||B.x!==null)B.head();if(s!==wasGb){wasGb=s;B.meld('kies',f1(s))}};
   const hint=t=>inn.innerHTML=`<span class="nn-q">${t}</span>`;
   const build=B.bouw=()=>{ronde++;ls.innerHTML='';ls.scrollTop=0;L=[];base=FREE;busy=ask=0;DK.forEach(([h,its],gi)=>{const g=document.createElement('div');g.className='nn-gr';g.setAttribute('role','group');g.setAttribute('aria-label',h);g.innerHTML=se(h,gi?'':'<button type="button" class="nn-lk nn-sf"></button>');ls.append(g);
     its.forEach(([n,w,t,kids])=>{const x=mk(n,w,t,!gi);g.append(x.e);if(kids){const c=x.c=document.createElement('button');c.type='button';c.className='nn-cv';c.setAttribute('aria-label','Items in '+n);c.setAttribute('aria-expanded',false);c.innerHTML=CHEV;const bx=document.createElement('div');bx.className='nn-kids';bx.hidden=true;x.kids=kids.map(([kn,kg])=>{const k=mk(kn,kg,t,!gi,x);bx.append(k.e);return k});
@@ -182,7 +183,7 @@ const prefs=()=>({html:`<div class="nn-v1">${se('Forecast with the pace of the l
   draw();B.subs.push(draw)}});
 
 /* ---------- het scherm: notch of menubalk, één icoon, drie tabs en instellingen ---------- */
-const TABS=40,KOP=[56,152],NAAM=['verbruik','kosten','schijf','instellingen'],TITEL=['Usage','Costs','Disk','Settings'],ALLE=new Set();let teller=0;
+const TABS=40,KOP=[56,152],NAAM=['schijf','verbruik','kosten','instellingen'],TITEL=['Disk','Usage','Costs','Settings'],ALLE=new Set();let teller=0;
 const BG={lila:['#E9D8FF','#F8F2FF'],oranje:['#FF5A1F','#FFB595']};
 const tabNr=t=>{if(typeof t!=='string')return clamp(Math.round(+t||0),0,3);const i=NAAM.indexOf(t.toLowerCase());return i<0?0:i};
 
@@ -190,7 +191,7 @@ class Paneel{
   constructor(host,o){
     this.o_=o;this.subs=[];this.springs=[];this.timers=new Set();this.cf={w:0,sig:1,m:0,log:1,hk:'⌃⌥N',eur:0};this.keys=SLEUTELS();this.pi=1;this.t=0;this.vul=1;this.x=null;this.ew=66;this.sw=270;this.tc=[];
     const id='nn'+ ++teller,bg=o.achtergrond,R=this.root=document.createElement('div');R.className='nn'+(bg?'':' nn-los');
-    this.panes=[usage(),cost(),disk(),prefs()];
+    this.panes=[disk(),usage(),cost(),prefs()];
     R.innerHTML=`<div class="nn-mac${bg?' nn-bg':''}"><div class="nn-mb"${o.menubalk?'':' hidden'}><span><b>${esc(o.programma||'')}</b></span><span><button type="button" class="nn-mi" aria-label="NibbleNotch">${N}</button><span class="nn-klok"></span></span></div><div class="nn-nt"></div><div class="nn-isle"><div class="nn-cl"><button type="button" class="nn-strip" aria-label="NibbleNotch">${N}<span class="nn-ear"></span></button><button type="button" class="nn-sig" tabindex="-1"><span></span></button><div class="nn-body"><div class="nn-tabs" role="tablist" aria-label="NibbleNotch"><span class="nn-pill"></span>${TITEL.slice(0,3).map((t,i)=>`<button type="button" role="tab" id="${id}t${i}" aria-controls="${id}p${i}">${t}</button>`).join('')}</div><button type="button" class="nn-gear" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path stroke-linejoin="round" d="M10.3 2.8h3.4l.6 2.7 1.9 1.1 2.6-.8 1.7 2.9-2 1.9v2.2l2 1.9-1.7 2.9-2.6-.8-1.9 1.1-.6 2.7h-3.4l-.6-2.7-1.9-1.1-2.6.8-1.7-2.9 2-1.9v-2.2l-2-1.9 1.7-2.9 2.6.8 1.9-1.1z"/></svg></button>
 <div class="nn-kop"><div class="nn-sr nn-kt" role="heading" aria-level="3"></div><div class="nn-k1"><button type="button" class="nn-bk" aria-label="Back to Settings" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span aria-hidden="true"></span></button><b aria-hidden="true"></b><span class="nn-kf1" aria-hidden="true"></span></div><div class="nn-num" aria-hidden="true"><span class="nn-big"></span><em></em></div></div>
 <div class="nn-vp">${this.panes.map((p,i)=>`<div class="nn-pn ${p.cls||''}" id="${id}p${i}" ${i<3?`role="tabpanel" aria-labelledby="${id}t${i}"`:'role="region" aria-label="Settings"'}>${p.html}</div>`).join('')}</div></div></div></div><button type="button" class="nn-re" hidden>Open NibbleNotch</button></div>`;
@@ -274,7 +275,7 @@ class Paneel{
   tempo(i){if(this.cf.w===i)return;this.cf.w=i;this.meld('tempo',i)}
   periode(i){if(this.pi===i)return;this.pi=i;this.meld('periode',i)}
   valuta(i){if(this.cf.eur===i)return;this.cf.eur=i;this.meld('valuta',i?'eur':'usd')}
-  zetTijd(m){this.t=m;zeg(this.klok,hm(Math.floor(m)));this.loop();this.panes[3].loop();if(this.tab===2)this.head();
+  zetTijd(m){this.t=m;zeg(this.klok,hm(Math.floor(m)));this.loop();this.panes[3].loop();if(this.tab===0)this.head();
     const a=this.first(),g=SGM[this.cf.sig],bijna=!!(a&&!a.leeg&&g&&a.t-m<=g);if(bijna&&!this.bijna&&this.bijna!==undefined)this.meld('bijnaOp',a.n);this.bijna=bijna}
   bedien(aan){this.bed=!!aan;const R=this.root;this.mac.inert=!aan;R.classList.toggle('nn-kijk',!aan);R.setAttribute('role',aan?'group':'img');this.label()}
   aria(){const k=[this.tab,this.isOpen,this.q.to>0].join();if(k===this.ak)return;this.ak=k;this.body.inert=!this.isOpen;this.tb.forEach((b,i)=>{b.setAttribute('aria-selected',i===this.tab);b.tabIndex=i===Math.min(this.tab,2)?0:-1});this.pn.forEach((p,i)=>p.inert=i!==this.tab);for(const b of [this.strip,this.mi])b.setAttribute('aria-expanded',this.isOpen);this.gear.setAttribute('aria-pressed',this.tab===3);this.sig.tabIndex=this.q.to&&!this.isOpen?0:-1}

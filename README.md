@@ -1,6 +1,8 @@
 # nibblenotch.app
 
-The website of NibbleNotch, a free Mac app that shows when your Claude Code and Codex limits run out.
+The website of NibbleNotch, a free Mac app that cleans up after Claude Code and Codex, and shows when their limits run out.
+
+`public/appcast.xml` is the update feed the app reads once a day. `scripts/publish-release.sh` in the app repo writes it; don't edit it by hand.
 
 Plain HTML in `public/`, served by nginx. No build step.
 
