@@ -4,18 +4,18 @@
     <title>NibbleNotch</title>
     <link>https://nibblenotch.app/</link>
     <item>
-      <title>NibbleNotch 2026.12.3</title>
-      <pubDate>Wed, 09 Dec 2026 19:11:10 +0000</pubDate>
-      <sparkle:version>2026.12.3</sparkle:version>
-      <sparkle:shortVersionString>2026.12.3</sparkle:shortVersionString>
+      <title>NibbleNotch 2026.12.4</title>
+      <pubDate>Wed, 09 Dec 2026 20:18:57 +0000</pubDate>
+      <sparkle:version>2026.12.4</sparkle:version>
+      <sparkle:shortVersionString>2026.12.4</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[Running replaces Costs. See the dev servers, simulators and containers that Claude Code or Codex left running, with the RAM they take. Stop asks them to quit; nothing is deleted.<br>
-Trash first. What can come back goes to the Trash. Every ticked row says what Delete does with it, and a Trash row lets you empty what NibbleNotch put there.<br>
-Caches of Claude Code and Codex, and older Codex versions, can go. Your conversations, settings and logins stay.<br>
-Local models from Ollama, LM Studio and Hugging Face show up under Check these first.<br>
-The weekly heads-up says how much was added this week.<br>
-Costs and API keys are gone. Old keys are removed from your keychain.<br>]]></description>
-      <enclosure url="https://nibblenotch.app/NibbleNotch-2026.12.3.dmg" type="application/x-apple-diskimage" sparkle:edSignature="3yKJNuW1hDl/qiDU+8moidQUHFtsmg6oB/JxGot5bWSaNMjXWEg6ZyqwBsNIhhfLabqd43zAcSSWrdYPODDwBg==" length="3259678"/>
+      <description><![CDATA[Choose your own project folders in Settings. NibbleNotch looks there for old worktrees and build folders. Documents and Desktop stay off limits, and it says why.<br>
+Docker images fits its row and says what Delete does with it.<br>
+Updates show up sooner: NibbleNotch checks every 6 hours, and a new version always shows at the notch and in Settings instead of waiting for you to quit.<br>
+More room between rows and buttons, everywhere. Disk rows show their size as a bar on a full-width row.<br>
+A double click on Delete no longer skips the warning, and the warning names the rows you ticked.<br>
+VoiceOver reads warnings and problems out loud, and every switch says its name. Increase Contrast and Reduce Motion reach more of the app.<br>]]></description>
+      <enclosure url="https://nibblenotch.app/NibbleNotch-2026.12.4.dmg" type="application/x-apple-diskimage" sparkle:edSignature="6Z77n2t5yCfhJHRzEOmimP1syFrl8By4TpIkSyxzEXakCqtMmxlT1KSf1zKQrtK0OyL4VZFRTfqVkkIyyO4ZBw==" length="3316687"/>
     </item>
   </channel>
 </rss>
