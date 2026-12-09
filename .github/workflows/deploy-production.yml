@@ -1,0 +1,30 @@
+name: Deploy production
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  actions: read
+  contents: read
+  packages: write
+  security-events: write
+
+jobs:
+  deploy:
+    uses: Tuinstra-DEV/devops/.github/workflows/reusable-cd-nuxt-ssg.yml@e0c42537b088479a4f911805fc7cf33fcb4d599c
+    secrets:
+      DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+      DEPLOY_SSH_PRIVATE_KEY: ${{ secrets.DEPLOY_SSH_PRIVATE_KEY }}
+    with:
+      service-name: nibblenotch-site
+      image-name: ghcr.io/tuinstra-dev/nibblenotch-site
+      environment: production
+      restricted_deploy: true
+      activate_website_digest: true
+      dockerfile: Dockerfile
