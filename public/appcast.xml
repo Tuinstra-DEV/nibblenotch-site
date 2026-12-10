@@ -4,18 +4,14 @@
     <title>NibbleNotch</title>
     <link>https://nibblenotch.app/</link>
     <item>
-      <title>NibbleNotch 2026.12.4</title>
-      <pubDate>Wed, 09 Dec 2026 20:18:57 +0000</pubDate>
-      <sparkle:version>2026.12.4</sparkle:version>
-      <sparkle:shortVersionString>2026.12.4</sparkle:shortVersionString>
-      <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[Choose your own project folders in Settings. NibbleNotch looks there for old worktrees and build folders. Documents and Desktop stay off limits, and it says why.<br>
-Docker images fits its row and says what Delete does with it.<br>
-Updates show up sooner: NibbleNotch checks every 6 hours, and a new version always shows at the notch and in Settings instead of waiting for you to quit.<br>
-More room between rows and buttons, everywhere. Disk rows show their size as a bar on a full-width row.<br>
-A double click on Delete no longer skips the warning, and the warning names the rows you ticked.<br>
-VoiceOver reads warnings and problems out loud, and every switch says its name. Increase Contrast and Reduce Motion reach more of the app.<br>]]></description>
-      <enclosure url="https://nibblenotch.app/NibbleNotch-2026.12.4.dmg" type="application/x-apple-diskimage" sparkle:edSignature="6Z77n2t5yCfhJHRzEOmimP1syFrl8By4TpIkSyxzEXakCqtMmxlT1KSf1zKQrtK0OyL4VZFRTfqVkkIyyO4ZBw==" length="3316687"/>
+      <title>NibbleNotch 2026.12.5</title>
+      <pubDate>Thu, 10 Dec 2026 10:59:58 +0000</pubDate>
+      <sparkle:version>2026.12.5</sparkle:version>
+      <sparkle:shortVersionString>2026.12.5</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[Runs on macOS 15 Sequoia and later.<br>
+Deleting a worktree whose branch is already in main takes the branch along. Its work stays in main; branches that aren't merged stay, as before.<br>]]></description>
+      <enclosure url="https://nibblenotch.app/NibbleNotch-2026.12.5.dmg" type="application/x-apple-diskimage" sparkle:edSignature="Wo87/kuX/PYuoPlsIUyjV2VZxSX+oUJ09refBduO13uim+fY95QGewNjdSUli7Mn3r51cUiy6kNlrCN9EolYCw==" length="3324153"/>
     </item>
   </channel>
 </rss>
