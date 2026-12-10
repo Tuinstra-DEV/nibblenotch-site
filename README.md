@@ -22,7 +22,7 @@ A new app version: put the notarized `NibbleNotch-<year>.<month>.<iteration>.dmg
 
 ## Share image and icons
 
-`public/og.png` (1200×630) is rendered from `og/og.html` with `og/render.sh` (local Chrome). The favicons and `apple-touch-icon.png` come from the app icon. Fonts are Sofia Sans, self-hosted under the SIL Open Font License (`public/fonts/OFL.txt`).
+`public/og.png` (1200×630) is rendered from `og/og.html` with `og/render.sh` (local Chrome). After a new image, raise `?v=` on the three `og.png` links in `public/index.html`: apps that show link previews keep the old image per URL. The favicons and `apple-touch-icon.png` come from the app icon. Fonts are Sofia Sans, self-hosted under the SIL Open Font License (`public/fonts/OFL.txt`).
 
 ## Analytics
 
